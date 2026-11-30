@@ -10,6 +10,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/rp_cloud_labs
       SPRING_DATASOURCE_USERNAME: rp_user
       SPRING_DATASOURCE_PASSWORD: rp_password
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      SPRING_DATA_REDIS_HOST: redis
     depends_on:
       postgres:
         condition: service_healthy

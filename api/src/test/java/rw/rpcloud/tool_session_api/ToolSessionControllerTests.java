@@ -5,6 +5,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -14,10 +16,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class ToolSessionControllerTests {
 
 	private MockMvc mockMvc;
+	private ToolSessionService toolSessionService;
 
 	@BeforeEach
 	void setUp() {
-		mockMvc = MockMvcBuilders.standaloneSetup(new ToolSessionController()).build();
+		toolSessionService = mock(ToolSessionService.class);
+		mockMvc = MockMvcBuilders.standaloneSetup(new ToolSessionController(toolSessionService)).build();
 	}
 
 	@Test
@@ -28,7 +32,11 @@ class ToolSessionControllerTests {
 	}
 
 	@Test
-	void sessionRequestReturnsPendingPlaceholder() throws Exception {
+	void sessionRequestReturnsServiceResult() throws Exception {
+		when(toolSessionService.requestSession(new SessionRequest(
+				"20240001", "College of Science", "MATLAB")))
+				.thenReturn(new SessionResponse(true, "REQUESTED", "Your session request has been received."));
+
 		mockMvc.perform(post("/sessions")
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
@@ -40,7 +48,7 @@ class ToolSessionControllerTests {
 								"""))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.success").value(true))
-				.andExpect(jsonPath("$.status").value("PENDING"))
+				.andExpect(jsonPath("$.status").value("REQUESTED"))
 				.andExpect(jsonPath("$.message").value("Your session request has been received."));
 	}
 }

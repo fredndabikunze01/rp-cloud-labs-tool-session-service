@@ -8,6 +8,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class ToolSessionController {
 
+	private final ToolSessionService toolSessionService;
+
+	public ToolSessionController(ToolSessionService toolSessionService) {
+		this.toolSessionService = toolSessionService;
+	}
+
 	@GetMapping("/health")
 	public HealthResponse health() {
 		return new HealthResponse("UP");
@@ -15,7 +21,7 @@ public class ToolSessionController {
 
 	@PostMapping("/sessions")
 	public SessionResponse requestSession(@RequestBody SessionRequest request) {
-		return new SessionResponse(true, "PENDING", "Your session request has been received.");
+		return toolSessionService.requestSession(request);
 	}
 
 	public record HealthResponse(String status) {

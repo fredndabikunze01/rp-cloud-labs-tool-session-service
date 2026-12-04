@@ -50,8 +50,6 @@ Content-Type: application/json
 
 ```json
 {
-  "studentId": "2",
-  "college": "RP-Karong College",
   "tool": "MATLAB"
 }
 ```
@@ -59,11 +57,12 @@ Content-Type: application/json
 A successful request returns HTTP `200` with status `REQUESTED`. Missing or
 malformed fields return `400`; unknown students or tools return `404`;
 unvalidated accounts and exhausted license capacity return `409`. The request's
-college must match the student's registered college. The student and tool must
-already exist in the database.
+identity and college are taken from the authenticated account, and the tool
+must already exist in the database.
 
-Capacity is consumed by sessions in `REQUESTED`, `APPROVED`, or `ACTIVE` status.
-Configured college capacity must be between 5 and 100 sessions.
+Capacity is consumed per college and tool by sessions in `REQUESTED`,
+`APPROVED`, or `ACTIVE` status. Configured college-tool capacity must be
+between 5 and 100 sessions.
 
 ### Redis and Kafka
 
@@ -83,9 +82,57 @@ deduplicate by `sessionId`.
 
 The local Compose configuration provides the database, Redis, and Kafka
 endpoints. Database credentials are development defaults and must be replaced
-with managed secrets before deployment. This endpoint currently validates the
-database account status but does not authenticate the caller; authentication
-and authorization remain necessary before production use.
+with managed secrets before deployment. The API requires HTTP Basic
+authentication for student routes, and only validated accounts can request
+sessions. Use HTTPS outside local development.
+
+## Student Frontend
+
+The React/Vite frontend is in `frontend/`. It uses the authenticated endpoints
+that are currently implemented by the API:
+
+| Operation | Endpoint |
+| --- | --- |
+| Verify sign-in and load the student's profile | `GET /students/me` |
+| List available learning tools | `GET /tools` |
+| List the authenticated student's sessions | `GET /sessions` |
+| Request a tool session | `POST /sessions` with `{"tool":"MATLAB"}` |
+
+The API uses HTTP Basic authentication and has no separate login or logout
+endpoint. The browser keeps the entered email and password in application
+memory only and clears them when the student signs out. Use HTTPS outside local
+development. Profile editing, a student dashboard summary endpoint, and
+per-college/per-tool license counts are not exposed by this API, so the UI does
+not invent or locally calculate those values.
+
+Start the API and its dependencies from the repository root:
+
+```powershell
+docker compose up --build -d
+```
+
+In another terminal:
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+Open the URL Vite prints (normally `http://localhost:5173`). If that port is in
+use, Vite automatically selects another port, such as `5174`. Vite proxies
+`/students`, `/tools`, `/sessions`, and `/health` to `http://localhost:8081` by
+default. To use another local API port, set `API_PORT` in
+`frontend/.env.local`. For a deployed frontend, set `VITE_API_BASE_URL` to the
+API origin and configure the backend to allow that origin with CORS.
+
+Run frontend checks with:
+
+```powershell
+cd frontend
+npm test
+npm run build
+```
 
 ## Activity 7 Coordination and Submission Evidence
 

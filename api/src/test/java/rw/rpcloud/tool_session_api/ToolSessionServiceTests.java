@@ -142,7 +142,7 @@ class ToolSessionServiceTests {
 				() -> service.requestSession(new SessionRequest("99999999", COLLEGE_NAME, TOOL_NAME)));
 
 		stubStudent(20240001L, 1L, "VALIDATED", COLLEGE_NAME, 5);
-		when(jdbcTemplate.queryForObject("SELECT tool_id FROM tools WHERE tool_name = ?", Long.class, "UnknownTool"))
+		when(jdbcTemplate.queryForMap(contains("SELECT tool_id, tool_name, is_available"), eq("UnknownTool")))
 				.thenThrow(new EmptyResultDataAccessException(1));
 
 		assertThrows(SessionNotFoundException.class,
@@ -190,13 +190,16 @@ class ToolSessionServiceTests {
 	}
 
 	private void stubTool(String toolName, long toolId) {
-		when(jdbcTemplate.queryForObject("SELECT tool_id FROM tools WHERE tool_name = ?", Long.class, toolName))
-				.thenReturn(toolId);
+		when(jdbcTemplate.queryForMap(contains("SELECT tool_id, tool_name, is_available"), eq(toolName)))
+				.thenReturn(Map.of(
+						"tool_id", toolId,
+						"tool_name", toolName,
+						"is_available", true));
 	}
 
 	@SuppressWarnings("unchecked")
 	private void stubRedisColdCacheReservation(long collegeId, long dbCount, long luaReturnValue) {
-		String key = "college:" + collegeId + ":active-sessions";
+		String key = "college:" + collegeId + ":tool:10:active-sessions";
 		when(redisTemplate.hasKey(key)).thenReturn(false);
 		when(jdbcTemplate.queryForObject(
 				contains("SELECT COUNT(*) FROM tool_sessions"),
@@ -215,6 +218,7 @@ class ToolSessionServiceTests {
 		when(jdbcTemplate.queryForObject(
 				contains("INSERT INTO tool_sessions"),
 				eq(Long.class),
+				anyLong(),
 				anyLong(),
 				anyLong()))
 				.thenReturn(sessionId);

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-const initialForm = { studentId: '', college: '', tool: '' };
+const initialForm = { tool: '' };
 
 export default function App() {
   const [form, setForm] = useState(initialForm);
@@ -20,6 +20,7 @@ export default function App() {
     try {
       const response = await fetch('/sessions', {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       });
@@ -29,7 +30,7 @@ export default function App() {
         throw new Error(result.message || `Request failed (${response.status}).`);
       }
 
-      setRequestResult({ ...result, studentId: form.studentId, tool: form.tool });
+      setRequestResult({ ...result, tool: form.tool });
     } catch (requestError) {
       setError(requestError.message || 'Unable to send the request. Please try again.');
     } finally {
@@ -61,7 +62,6 @@ export default function App() {
             <h1 id="confirmation-title">Request received</h1>
             <p className="intro">Your tool session request has been submitted.</p>
             <dl className="details">
-              <div><dt>Student ID</dt><dd>{requestResult.studentId}</dd></div>
               <div><dt>Learning tool</dt><dd>{requestResult.tool}</dd></div>
               <div><dt>Request status</dt><dd><span className="status">{requestResult.status}</span></dd></div>
             </dl>
@@ -75,26 +75,6 @@ export default function App() {
             <h1>Request a tool session</h1>
             <p className="intro">Choose a learning tool to get started with your coursework.</p>
             <form className="card request-form" onSubmit={submitRequest}>
-              <label htmlFor="studentId">Student ID</label>
-              <input
-                autoComplete="username"
-                id="studentId"
-                name="studentId"
-                onChange={updateForm}
-                placeholder="Enter your student ID"
-                required
-                value={form.studentId}
-              />
-
-              <label htmlFor="college">College</label>
-              <select id="college" name="college" onChange={updateForm} required value={form.college}>
-                <option disabled value="">Select your college</option>
-                <option>College of Science and Technology</option>
-                <option>College of Business and Economics</option>
-                <option>College of Education</option>
-                <option>Other</option>
-              </select>
-
               <label htmlFor="tool">Learning tool</label>
               <select id="tool" name="tool" onChange={updateForm} required value={form.tool}>
                 <option disabled value="">Select a learning tool</option>

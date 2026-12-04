@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.security.web.method.annotation.AuthenticationPrincipalArgumentResolver;
 
 class ToolSessionControllerTests {
 
@@ -22,6 +23,7 @@ class ToolSessionControllerTests {
 		toolSessionService = mock(ToolSessionService.class);
 		mockMvc = MockMvcBuilders.standaloneSetup(new ToolSessionController(toolSessionService))
 				.setControllerAdvice(new ApiExceptionHandler())
+				.setCustomArgumentResolvers(new AuthenticationPrincipalArgumentResolver())
 				.build();
 	}
 
@@ -34,7 +36,7 @@ class ToolSessionControllerTests {
 
 	@Test
 	void sessionRequestReturnsServiceResult() throws Exception {
-		when(toolSessionService.requestSession(new SessionRequest(
+		when(toolSessionService.requestSession(null, new SessionRequest(
 				"26RP00406", "College of Science", "MATLAB")))
 				.thenReturn(new SessionResponse(true, "REQUESTED", "Your session request has been received."));
 
@@ -55,7 +57,7 @@ class ToolSessionControllerTests {
 
 	@Test
 	void invalidRequestReturns400Rejected() throws Exception {
-		when(toolSessionService.requestSession(new SessionRequest(
+		when(toolSessionService.requestSession(null, new SessionRequest(
 				"26RP00406", "College of Science", "MATLAB")))
 				.thenThrow(new InvalidSessionRequestException("Student ID, college, and tool are required."));
 
@@ -76,7 +78,7 @@ class ToolSessionControllerTests {
 
 	@Test
 	void missingStudentOrToolReturns404Rejected() throws Exception {
-		when(toolSessionService.requestSession(new SessionRequest(
+		when(toolSessionService.requestSession(null, new SessionRequest(
 				"26RP00406", "College of Science", "MATLAB")))
 				.thenThrow(new SessionNotFoundException("Student account was not found."));
 
@@ -97,7 +99,7 @@ class ToolSessionControllerTests {
 
 	@Test
 	void conflictReturns409Rejected() throws Exception {
-		when(toolSessionService.requestSession(new SessionRequest(
+		when(toolSessionService.requestSession(null, new SessionRequest(
 				"26RP00406", "College of Science", "MATLAB")))
 				.thenThrow(new SessionConflictException("The college has no remaining license capacity."));
 

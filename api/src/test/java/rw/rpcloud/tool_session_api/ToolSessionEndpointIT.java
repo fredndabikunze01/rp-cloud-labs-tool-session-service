@@ -96,8 +96,8 @@ class ToolSessionEndpointIT {
 				TOOL_MATLAB,
 				"Numerical computing environment");
 
-		redisTemplate.delete("college:" + cstCollegeId + ":active-sessions");
-		redisTemplate.delete("college:" + cbeCollegeId + ":active-sessions");
+		redisTemplate.delete("college:" + cstCollegeId + ":tool:" + matlabToolId + ":active-sessions");
+		redisTemplate.delete("college:" + cbeCollegeId + ":tool:" + matlabToolId + ":active-sessions");
 	}
 
 	@Test
@@ -116,7 +116,8 @@ class ToolSessionEndpointIT {
 		Integer outboxCount = jdbcTemplate.queryForObject(
 				"SELECT COUNT(*) FROM session_event_outbox",
 				Integer.class);
-		String cachedCount = redisTemplate.opsForValue().get("college:" + cstCollegeId + ":active-sessions");
+		String cachedCount = redisTemplate.opsForValue().get(
+				"college:" + cstCollegeId + ":tool:" + matlabToolId + ":active-sessions");
 
 		assertEquals(1, sessionCount);
 		assertEquals(1, outboxCount);
@@ -248,8 +249,9 @@ class ToolSessionEndpointIT {
 	private void insertSessions(long studentId, String status, int count) {
 		for (int i = 0; i < count; i++) {
 			jdbcTemplate.update(
-					"INSERT INTO tool_sessions (student_id, tool_id, status) VALUES (?, ?, ?)",
-					studentId, matlabToolId, status);
+					"INSERT INTO tool_sessions (student_id, college_id, tool_id, status) "
+							+ "VALUES (?, (SELECT college_id FROM students WHERE student_id = ?), ?, ?)",
+					studentId, studentId, matlabToolId, status);
 		}
 	}
 

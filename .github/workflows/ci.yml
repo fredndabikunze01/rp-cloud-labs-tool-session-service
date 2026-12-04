@@ -58,7 +58,7 @@ jobs:
           IT_DATASOURCE_PASSWORD="rp_password" \
           IT_REDIS_HOST="localhost" \
           IT_REDIS_PORT="${REDIS_PORT}" \
-          mvn -B -f api/pom.xml test
+          mvn -B -f api/pom.xml verify
 
       - name: Build API Docker image
         run: docker compose build api

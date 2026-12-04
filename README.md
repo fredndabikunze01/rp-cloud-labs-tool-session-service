@@ -87,11 +87,3 @@ with managed secrets before deployment. This endpoint currently validates the
 database account status but does not authenticate the caller; authentication
 and authorization remain necessary before production use.
 
-## Activity 7 Coordination and Submission Evidence
-
-The Activity 7 implementation, collaboration record, proposed team roles, and
-task-board entries are documented in
-[`docs/activity-7-submission.md`](docs/activity-7-submission.md). The API
-reference and Redis/Kafka behavior are described above. Confirm the proposed
-role assignment with the group and copy the task entries into the group's
-GitHub Project, where each issue can be assigned and tracked.

@@ -15,8 +15,13 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Build API Docker image
-        run: docker compose build api
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+          cache-dependency-path: api/pom.xml
 
       - name: Start database and supporting services
         run: docker compose up -d postgres redis kafka
@@ -31,8 +36,44 @@ jobs:
           done
           exit 1
 
+      - name: Run unit tests
+        working-directory: api
+        env:
+          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5433/rp_cloud_labs
+          SPRING_DATASOURCE_USERNAME: rp_user
+          SPRING_DATASOURCE_PASSWORD: rp_password
+        run: mvn -B test
+
+      - name: Wait for Redis
+        run: |
+          for i in {1..30}; do
+            if docker compose exec -T redis redis-cli ping | grep -q PONG; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+
       - name: Run Flyway migrations
         run: docker compose run --rm flyway
+
+      - name: Run automated unit and integration tests
+        env:
+          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5433/rp_cloud_labs
+          SPRING_DATASOURCE_USERNAME: rp_user
+          SPRING_DATASOURCE_PASSWORD: rp_password
+        run: |
+          POSTGRES_PORT=$(docker compose port postgres 5432 | awk -F: '{print $NF}')
+          REDIS_PORT=$(docker compose port redis 6379 | awk -F: '{print $NF}')
+          IT_DATASOURCE_URL="jdbc:postgresql://localhost:${POSTGRES_PORT}/rp_cloud_labs" \
+          IT_DATASOURCE_USERNAME="rp_user" \
+          IT_DATASOURCE_PASSWORD="rp_password" \
+          IT_REDIS_HOST="localhost" \
+          IT_REDIS_PORT="${REDIS_PORT}" \
+          mvn -B -f api/pom.xml verify
+
+      - name: Build API Docker image
+        run: docker compose build api
 
       - name: Start application
         run: docker compose up -d api

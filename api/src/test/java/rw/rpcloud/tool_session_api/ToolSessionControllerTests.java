@@ -2,16 +2,15 @@ package rw.rpcloud.tool_session_api;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 class ToolSessionControllerTests {
 
@@ -21,7 +20,9 @@ class ToolSessionControllerTests {
 	@BeforeEach
 	void setUp() {
 		toolSessionService = mock(ToolSessionService.class);
-		mockMvc = MockMvcBuilders.standaloneSetup(new ToolSessionController(toolSessionService)).build();
+		mockMvc = MockMvcBuilders.standaloneSetup(new ToolSessionController(toolSessionService))
+				.setControllerAdvice(new ApiExceptionHandler())
+				.build();
 	}
 
 	@Test
@@ -34,14 +35,14 @@ class ToolSessionControllerTests {
 	@Test
 	void sessionRequestReturnsServiceResult() throws Exception {
 		when(toolSessionService.requestSession(new SessionRequest(
-				"20240001", "College of Science", "MATLAB")))
+				"26RP00406", "College of Science", "MATLAB")))
 				.thenReturn(new SessionResponse(true, "REQUESTED", "Your session request has been received."));
 
 		mockMvc.perform(post("/sessions")
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
 								{
-								  "studentId": "20240001",
+								  "studentId": "26RP00406",
 								  "college": "College of Science",
 								  "tool": "MATLAB"
 								}
@@ -50,5 +51,68 @@ class ToolSessionControllerTests {
 				.andExpect(jsonPath("$.success").value(true))
 				.andExpect(jsonPath("$.status").value("REQUESTED"))
 				.andExpect(jsonPath("$.message").value("Your session request has been received."));
+	}
+
+	@Test
+	void invalidRequestReturns400Rejected() throws Exception {
+		when(toolSessionService.requestSession(new SessionRequest(
+				"26RP00406", "College of Science", "MATLAB")))
+				.thenThrow(new InvalidSessionRequestException("Student ID, college, and tool are required."));
+
+		mockMvc.perform(post("/sessions")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{
+								  "studentId": "26RP00406",
+								  "college": "College of Science",
+								  "tool": "MATLAB"
+								}
+								"""))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.success").value(false))
+				.andExpect(jsonPath("$.status").value("REJECTED"))
+				.andExpect(jsonPath("$.message").value("Student ID, college, and tool are required."));
+	}
+
+	@Test
+	void missingStudentOrToolReturns404Rejected() throws Exception {
+		when(toolSessionService.requestSession(new SessionRequest(
+				"26RP00406", "College of Science", "MATLAB")))
+				.thenThrow(new SessionNotFoundException("Student account was not found."));
+
+		mockMvc.perform(post("/sessions")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{
+								  "studentId": "26RP00406",
+								  "college": "College of Science",
+								  "tool": "MATLAB"
+								}
+								"""))
+				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.success").value(false))
+				.andExpect(jsonPath("$.status").value("REJECTED"))
+				.andExpect(jsonPath("$.message").value("Student account was not found."));
+	}
+
+	@Test
+	void conflictReturns409Rejected() throws Exception {
+		when(toolSessionService.requestSession(new SessionRequest(
+				"26RP00406", "College of Science", "MATLAB")))
+				.thenThrow(new SessionConflictException("The college has no remaining license capacity."));
+
+		mockMvc.perform(post("/sessions")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{
+								  "studentId": "26RP00406",
+								  "college": "College of Science",
+								  "tool": "MATLAB"
+								}
+								"""))
+				.andExpect(status().isConflict())
+				.andExpect(jsonPath("$.success").value(false))
+				.andExpect(jsonPath("$.status").value("REJECTED"))
+				.andExpect(jsonPath("$.message").value("The college has no remaining license capacity."));
 	}
 }

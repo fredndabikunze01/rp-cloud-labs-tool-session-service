@@ -92,6 +92,7 @@ export default function App() {
                 <option>College of Science and Technology</option>
                 <option>College of Business and Economics</option>
                 <option>College of Education</option>
+                <option>RP-Karong College</option>
                 <option>Other</option>
               </select>
 
@@ -101,7 +102,7 @@ export default function App() {
                 <option>MATLAB</option>
                 <option>AutoCAD</option>
                 <option>Visual Studio</option>
-                <option>Other</option>
+                <option>ArchiCAD</option>
               </select>
 
               {error && <p className="error-message" role="alert">{error}</p>}

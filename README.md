@@ -50,8 +50,8 @@ Content-Type: application/json
 
 ```json
 {
-  "studentId": "20240001",
-  "college": "College of Science and Technology",
+  "studentId": "2",
+  "college": "RP-Karong College",
   "tool": "MATLAB"
 }
 ```
@@ -87,21 +87,11 @@ with managed secrets before deployment. This endpoint currently validates the
 database account status but does not authenticate the caller; authentication
 and authorization remain necessary before production use.
 
-## Activity 7 Coordination
+## Activity 7 Coordination and Submission Evidence
 
-Suggested work items for the group's task board:
-
-| Work item | Priority | Status |
-| --- | --- | --- |
-| Implement account and college validation | High | In progress |
-| Add atomic Redis capacity reservation | High | In progress |
-| Add transactional session event outbox and Kafka publisher | High | In progress |
-| Add endpoint and integration tests | High | Planned |
-| Review migrations, API contract, and deployment configuration | High | Planned |
-
-Assign an owner and update status in the group's actual task board. The key
-coordination risks to review are overlapping edits to the database/API contract
-and merging Redis/Kafka changes before their dependencies are ready. A shared
-task board plus pull-request review can surface both early. Record the actual
-reviewers, owners, and risks prevented from your team's work; this repository
-does not fabricate PR reviews or group activity evidence.
+The Activity 7 implementation, collaboration record, proposed team roles, and
+task-board entries are documented in
+[`docs/activity-7-submission.md`](docs/activity-7-submission.md). The API
+reference and Redis/Kafka behavior are described above. Confirm the proposed
+role assignment with the group and copy the task entries into the group's
+GitHub Project, where each issue can be assigned and tracked.

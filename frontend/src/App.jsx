@@ -75,13 +75,14 @@ export default function App() {
             <h1>Request a tool session</h1>
             <p className="intro">Choose a learning tool to get started with your coursework.</p>
             <form className="card request-form" onSubmit={submitRequest}>
+main
               <label htmlFor="tool">Learning tool</label>
               <select id="tool" name="tool" onChange={updateForm} required value={form.tool}>
                 <option disabled value="">Select a learning tool</option>
                 <option>MATLAB</option>
                 <option>AutoCAD</option>
                 <option>Visual Studio</option>
-                <option>Other</option>
+                <option>ArchiCAD</option>
               </select>
 
               {error && <p className="error-message" role="alert">{error}</p>}

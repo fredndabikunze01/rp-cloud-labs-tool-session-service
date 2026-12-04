@@ -635,34 +635,39 @@ export default function App() {
           <span className="brand-mark">R</span>
           <span>RP-Cloud <strong>Labs</strong></span>
         </a>
-        <div className="sidebar-label">WORKSPACE</div>
-        <nav aria-label="Main navigation" className="sidebar-navigation">
-          {navigation.map((item) => (
-            <a
-              aria-current={page === item.id ? 'page' : undefined}
-              className={`nav-link ${page === item.id ? 'nav-link-active' : ''}`}
-              href={`#${item.id}`}
-              key={item.id}
-              onClick={() => {
-                setPage(item.id);
-                setMobileNavOpen(false);
-              }}
-            >
-              <span className="nav-icon" aria-hidden="true">{item.icon}</span>
-              <span>{item.label}</span>
-            </a>
-          ))}
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="sidebar-support">
-            <span className="support-mark" aria-hidden="true">?</span>
-            <div><strong>Need assistance?</strong><span>Contact your college administrator.</span></div>
-          </div>
-          <button className="logout-button" onClick={logout} type="button">
-            <span aria-hidden="true">↪</span> Sign out
-          </button>
-        </div>
-      </aside>
+        <span className="student-label">Student portal</span>
+      </header>
+
+      <section className="content">
+        <p className="eyebrow">LEARNING TOOLS</p>
+        {requestResult ? (
+          <section className="card confirmation" aria-labelledby="confirmation-title">
+            <div className="success-icon" aria-hidden="true">✓</div>
+            <h1 id="confirmation-title">Request received</h1>
+            <p className="intro">Your tool session request has been submitted.</p>
+            <dl className="details">
+              <div><dt>Learning tool</dt><dd>{requestResult.tool}</dd></div>
+              <div><dt>Request status</dt><dd><span className="status">{requestResult.status}</span></dd></div>
+            </dl>
+            <p className="response-message" role="status">{requestResult.message}</p>
+            <button className="primary-button" type="button" onClick={returnToDashboard}>
+              Return to dashboard
+            </button>
+          </section>
+        ) : (
+          <>
+            <h1>Request a tool session</h1>
+            <p className="intro">Choose a learning tool to get started with your coursework.</p>
+            <form className="card request-form" onSubmit={submitRequest}>
+main
+              <label htmlFor="tool">Learning tool</label>
+              <select id="tool" name="tool" onChange={updateForm} required value={form.tool}>
+                <option disabled value="">Select a learning tool</option>
+                <option>MATLAB</option>
+                <option>AutoCAD</option>
+                <option>Visual Studio</option>
+                <option>ArchiCAD</option>
+              </select>
 
       {mobileNavOpen && <button aria-label="Close navigation" className="sidebar-overlay" onClick={() => setMobileNavOpen(false)} type="button" />}
 

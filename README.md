@@ -50,6 +50,8 @@ Content-Type: application/json
 
 ```json
 {
+  "studentId": "2",
+  "college": "RP-Karong College",
   "tool": "MATLAB"
 }
 ```
@@ -82,63 +84,7 @@ deduplicate by `sessionId`.
 
 The local Compose configuration provides the database, Redis, and Kafka
 endpoints. Database credentials are development defaults and must be replaced
-with managed secrets before deployment. The API requires HTTP Basic
-authentication for student routes, and only validated accounts can request
-sessions. Use HTTPS outside local development.
+with managed secrets before deployment. This endpoint currently validates the
+database account status but does not authenticate the caller; authentication
+and authorization remain necessary before production use.
 
-## Student Frontend
-
-The React/Vite frontend is in `frontend/`. It uses the authenticated endpoints
-that are currently implemented by the API:
-
-| Operation | Endpoint |
-| --- | --- |
-| Verify sign-in and load the student's profile | `GET /students/me` |
-| List available learning tools | `GET /tools` |
-| List the authenticated student's sessions | `GET /sessions` |
-| Request a tool session | `POST /sessions` with `{"tool":"MATLAB"}` |
-
-The API uses HTTP Basic authentication and has no separate login or logout
-endpoint. The browser keeps the entered email and password in application
-memory only and clears them when the student signs out. Use HTTPS outside local
-development. Profile editing, a student dashboard summary endpoint, and
-per-college/per-tool license counts are not exposed by this API, so the UI does
-not invent or locally calculate those values.
-
-Start the API and its dependencies from the repository root:
-
-```powershell
-docker compose up --build -d
-```
-
-In another terminal:
-
-```powershell
-cd frontend
-npm ci
-npm run dev
-```
-
-Open the URL Vite prints (normally `http://localhost:5173`). If that port is in
-use, Vite automatically selects another port, such as `5174`. Vite proxies
-`/students`, `/tools`, `/sessions`, and `/health` to `http://localhost:8081` by
-default. To use another local API port, set `API_PORT` in
-`frontend/.env.local`. For a deployed frontend, set `VITE_API_BASE_URL` to the
-API origin and configure the backend to allow that origin with CORS.
-
-Run frontend checks with:
-
-```powershell
-cd frontend
-npm test
-npm run build
-```
-
-## Activity 7 Coordination and Submission Evidence
-
-The Activity 7 implementation, collaboration record, proposed team roles, and
-task-board entries are documented in
-[`docs/activity-7-submission.md`](docs/activity-7-submission.md). The API
-reference and Redis/Kafka behavior are described above. Confirm the proposed
-role assignment with the group and copy the task entries into the group's
-GitHub Project, where each issue can be assigned and tracked.

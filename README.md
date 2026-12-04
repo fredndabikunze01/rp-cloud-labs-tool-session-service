@@ -59,11 +59,12 @@ Content-Type: application/json
 A successful request returns HTTP `200` with status `REQUESTED`. Missing or
 malformed fields return `400`; unknown students or tools return `404`;
 unvalidated accounts and exhausted license capacity return `409`. The request's
-college must match the student's registered college. The student and tool must
-already exist in the database.
+identity and college are taken from the authenticated account, and the tool
+must already exist in the database.
 
-Capacity is consumed by sessions in `REQUESTED`, `APPROVED`, or `ACTIVE` status.
-Configured college capacity must be between 5 and 100 sessions.
+Capacity is consumed per college and tool by sessions in `REQUESTED`,
+`APPROVED`, or `ACTIVE` status. Configured college-tool capacity must be
+between 5 and 100 sessions.
 
 ### Redis and Kafka
 

@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rp-cloud-config
+  namespace: rp-cloud
+data:
+  POSTGRES_DB: rp_cloud_labs
+  SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/rp_cloud_labs
+  SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+  SPRING_DATA_REDIS_HOST: redis
+  SPRING_DATA_REDIS_PORT: "6379"
+  SESSION_REQUESTED_TOPIC: session-requested

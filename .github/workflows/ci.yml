@@ -3,7 +3,7 @@ name: RP Cloud Labs CI
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main, develop, 'feature/**']
   pull_request:
     branches: [main, develop]
 
@@ -36,14 +36,6 @@ jobs:
           done
           exit 1
 
-      - name: Run unit tests
-        working-directory: api
-        env:
-          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5433/rp_cloud_labs
-          SPRING_DATASOURCE_USERNAME: rp_user
-          SPRING_DATASOURCE_PASSWORD: rp_password
-        run: mvn -B test
-
       - name: Wait for Redis
         run: |
           for i in {1..30}; do
@@ -57,11 +49,7 @@ jobs:
       - name: Run Flyway migrations
         run: docker compose run --rm flyway
 
-      - name: Run automated unit and integration tests
-        env:
-          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5433/rp_cloud_labs
-          SPRING_DATASOURCE_USERNAME: rp_user
-          SPRING_DATASOURCE_PASSWORD: rp_password
+      - name: Run unit and integration tests
         run: |
           POSTGRES_PORT=$(docker compose port postgres 5432 | awk -F: '{print $NF}')
           REDIS_PORT=$(docker compose port redis 6379 | awk -F: '{print $NF}')
